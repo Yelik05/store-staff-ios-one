@@ -285,7 +285,7 @@ struct ReviewCenterView: View {
     private var isSuper: Bool { role == "superadmin" }
     private var segments: [String] { isSuper ? ["任务", "排班", "排休", "报销"] : ["任务", "排班", "排休"] }
 
-    private var pendingReimburse: [AdminReimburseItem] {
+    private var pendingReimburseList: [AdminReimburseItem] {
         model.reimburse.filter { $0.status == "pending" }
     }
 
@@ -409,7 +409,7 @@ struct ReviewCenterView: View {
         case 0: return model.tasks.count
         case 1: return model.shifts.count
         case 2: return model.leaves.count
-        default: return pendingReimburse.count
+        default: return pendingReimburseList.count
         }
     }
 
@@ -426,8 +426,8 @@ struct ReviewCenterView: View {
             if model.leaves.isEmpty { empty("没有待审批的排休申请") }
             ForEach(model.leaves) { item in requestCard(item) }
         default:
-            if model.pendingReimburse.isEmpty { empty("没有待审核的报销单") }
-            ForEach(model.pendingReimburse) { item in reimburseCard(item) }
+            if pendingReimburseList.isEmpty { empty("没有待审核的报销单") }
+            ForEach(pendingReimburseList) { item in reimburseCard(item) }
         }
     }
 
