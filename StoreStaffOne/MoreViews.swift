@@ -829,6 +829,7 @@ struct SalaryView: View {
             }
             .padding(.horizontal, 16)
         }
+        .frame(height: 36)
         .padding(.bottom, 6)
     }
 
@@ -1104,6 +1105,7 @@ struct ScoreView: View {
             }
             .padding(.horizontal, 16)
         }
+        .frame(height: 36)
         .padding(.bottom, 6)
     }
 

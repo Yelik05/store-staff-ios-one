@@ -247,6 +247,7 @@ struct MainTabView: View {
             model: homeModel,
             unreadCount: messagesModel.unreadBadge,
             isAdmin: isAdmin,
+            isSuper: isSuper,
             onOpenSchedule: {
                 tab = isAdmin ? 1 : 2
             },

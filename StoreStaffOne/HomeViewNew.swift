@@ -5,6 +5,7 @@ struct HomeView: View {
     @ObservedObject var model: HomeViewModel
     let unreadCount: Int
     let isAdmin: Bool
+    let isSuper: Bool
     let onOpenSchedule: () -> Void
     let onOpenProfile: () -> Void
     let onOpenMessages: () -> Void
@@ -392,7 +393,10 @@ struct HomeView: View {
 
     private func loadReminders() async {
         async let dueTask = try? await ExpiryRepository.dueList(date: Fmt.today())
-        async let healthTask = try? await FoodSafetyRepository.healthList()
+        // 超管需用核验列表，普通健康证公示列表不含完整全员状态。
+        async let healthTask = try? await (isSuper
+            ? FoodSafetyRepository.healthVerifyList()
+            : FoodSafetyRepository.healthList())
         let (due, health) = await (dueTask, healthTask)
         dueProducts = (due ?? []).filter { !$0.isProcessed && !$0.isScrapped }
         healthSoon = (health ?? [])
