@@ -316,7 +316,7 @@ struct MainTabView: View {
             }
         }
         .padding(.horizontal, 6)
-        .background(AppColor.surface)
+        .background(AppColor.surface.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) {
             Rectangle()
                 .fill(AppColor.outline.opacity(0.65))
