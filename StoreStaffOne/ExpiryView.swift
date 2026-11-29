@@ -214,10 +214,10 @@ struct ExpiryView: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("效期检查")
-                    .font(.ssTitle)
+                    .font(.system(size: 20, weight: .bold))
                     .foregroundColor(AppColor.text)
                 Text("登记、当天到期与总览")
-                    .font(.ssSmall)
+                    .font(.system(size: 11))
                     .foregroundColor(AppColor.textSecondary)
             }
             Spacer(minLength: 0)
@@ -228,39 +228,51 @@ struct ExpiryView: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "calendar")
-                        .font(.system(size: 13))
+                        .font(.system(size: 12, weight: .semibold))
                     Text(Fmt.execDate(model.date))
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 11.5, weight: .medium))
                 }
-                .foregroundColor(AppColor.text)
+                .foregroundColor(AppColor.primary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 7)
-                .background(AppColor.surface)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+                .background(AppColor.primaryContainer, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
 
             Button {
                 Task { await model.load(refresh: true) }
             } label: {
                 Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 17))
-                    .foregroundColor(AppColor.textSecondary)
-                    .frame(width: 36, height: 36)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(AppColor.primary)
+                    .frame(width: 30, height: 30)
+                    .background(AppColor.primaryContainer, in: Circle())
             }
+            .buttonStyle(PressScaleButtonStyle())
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.top, 14)
+        .padding(.bottom, 8)
     }
 
     private var tabRow: some View {
-        HStack(spacing: 4) {
-            ExpiryTabButton(title: "效期检查", selected: model.tab == .check) { model.tab = .check }
-            ExpiryTabButton(title: "当天到期", selected: model.tab == .due) { model.tab = .due }
-            ExpiryTabButton(title: "效期总览", selected: model.tab == .day) { model.tab = .day }
-        }
+        PillSegmentedControl(
+            options: ["效期检查", "当天到期", "效期总览"],
+            selection: Binding(
+                get: {
+                    switch model.tab {
+                    case .check: return 0
+                    case .due: return 1
+                    case .day: return 2
+                    }
+                },
+                set: { value in
+                    model.tab = value == 0 ? .check : (value == 1 ? .due : .day)
+                }
+            )
+        )
         .padding(.horizontal, 16)
-        .padding(.bottom, 6)
+        .padding(.bottom, 8)
     }
 
     @ViewBuilder

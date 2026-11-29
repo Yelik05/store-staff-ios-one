@@ -14,6 +14,7 @@ final class ScheduleViewModel: ObservableObject {
     @Published var actionBusy = false
     @Published var dayStats: LeaveDayStats?
     @Published var dayStatsLoading = false
+    @Published var employmentType = ""
 
     private var inFlight = false
 
@@ -28,10 +29,12 @@ final class ScheduleViewModel: ObservableObject {
             async let todayTask = ShiftRepository.today()
             async let leaveTask = LeaveRepository.my(month: month)
             async let shiftTask = ShiftRepository.my(month: month)
-            let (freshToday, freshLeave, freshShifts) = try await (todayTask, leaveTask, shiftTask)
+            async let staffTask = APIClient.shared.post("staff.me")
+            let (freshToday, freshLeave, freshShifts, staff) = try await (todayTask, leaveTask, shiftTask, staffTask)
             today = freshToday
             leave = freshLeave
             shifts = freshShifts
+            employmentType = staff.str("employmentType")
             loading = false
             refreshing = false
         } catch is SessionExpiredError {
@@ -110,7 +113,7 @@ final class ScheduleViewModel: ObservableObject {
 
 // MARK: - 合并记录
 
-enum ScheduleRecordKind {
+enum ScheduleRecordKind: Equatable {
     case leave, shift
 }
 
@@ -206,7 +209,7 @@ struct ScheduleView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
-                RedPageHeader(title: "排班与排休", subtitle: Fmt.monthLabel() + " · 申请与审批进度") {
+                RedPageHeader(title: isPartTime ? "我的排班" : "我的排休", subtitle: Fmt.monthLabel() + " · 申请与审批进度") {
                     Button {
                         Task { await model.load(refresh: true) }
                     } label: {
@@ -297,10 +300,12 @@ struct ScheduleView: View {
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    ShiftTodayCardView(shift: model.today, dateText: Fmt.today())
-
-                    leaveSummaryCard
-                    shiftSummaryCard
+                    if isPartTime {
+                        ShiftTodayCardView(shift: model.today, dateText: Fmt.today())
+                        shiftSummaryCard
+                    } else {
+                        leaveSummaryCard
+                    }
                     recordsCard
                     Spacer().frame(height: 20)
                 }
@@ -388,8 +393,14 @@ struct ScheduleView: View {
         .cardSurface()
     }
 
+    /// 兼职（含小时工）只走排班，全职只走排休。
+    private var isPartTime: Bool {
+        model.employmentType.contains("兼职") || model.employmentType.contains("小时")
+    }
+
     private var recordsCard: some View {
         let records = mergedRecords(leave: model.leave, shifts: model.shifts)
+            .filter { $0.kind == (isPartTime ? .shift : .leave) }
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("我的申请")

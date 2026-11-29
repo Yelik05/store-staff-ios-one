@@ -136,6 +136,7 @@ struct MainTabView: View {
     @State private var tab = 0
     @State private var overlay: String?
     @State private var foodSegment = 0
+    @State private var comingSoon: ComingSoonRoute?
     @State private var didHandleInitialRoute = false
 
     private var isAdmin: Bool { role == "admin" || role == "superadmin" }
@@ -179,6 +180,9 @@ struct MainTabView: View {
                 if let route = note.userInfo?["route"] as? String {
                     handleRoute(route)
                 }
+            }
+            .sheet(item: $comingSoon) { route in
+                ComingSoonView(route: route) { comingSoon = nil }
             }
     }
 
@@ -388,6 +392,14 @@ struct MainTabView: View {
             tab = 3
         case "attendance", "salary", "score", "reimburse", "contacts", "agenda":
             overlay = route
+        case "scrap":
+            comingSoon = ComingSoonRoute(title: "物料报废", icon: "shippingbox")
+        case "learning":
+            comingSoon = ComingSoonRoute(title: "上新学习", icon: "sparkles")
+        case "raise":
+            comingSoon = ComingSoonRoute(title: "涨薪申请", icon: "arrow.up.circle")
+        case "feedback":
+            comingSoon = ComingSoonRoute(title: "匿名反馈", icon: "envelope")
         default:
             break
         }
@@ -442,6 +454,55 @@ struct MainTabView: View {
             await homeModel.silentRefresh()
             await tasksModel.silentRefresh()
         }
+    }
+}
+
+// MARK: - 入口占位
+
+private struct ComingSoonRoute: Identifiable {
+    let id = UUID()
+    let title: String
+    let icon: String
+}
+
+private struct ComingSoonView: View {
+    let route: ComingSoonRoute
+    let onClose: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(AppColor.primary)
+                    .frame(width: 64, height: 64)
+                Image(systemName: route.icon)
+                    .font(.system(size: 26, weight: .semibold))
+                    .foregroundColor(.white)
+            }
+            Text(route.title)
+                .font(.ssTitle3)
+                .foregroundColor(AppColor.text)
+            Text("该入口已与网页端同步，移动端功能正在接入中。")
+                .font(.ssBody)
+                .foregroundColor(AppColor.textSecondary)
+                .multilineTextAlignment(.center)
+            Button {
+                onClose()
+            } label: {
+                Text("知道了")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(AppColor.brandGradient)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .padding(.top, 4)
+        }
+        .padding(24)
+        .presentationDetents([.height(320)])
+        .presentationDragIndicator(.visible)
     }
 }
 

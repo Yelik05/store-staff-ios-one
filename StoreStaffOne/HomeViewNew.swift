@@ -10,6 +10,10 @@ struct HomeView: View {
     let onOpenMessages: () -> Void
     let onOpenFeature: (String) -> Void
 
+    @State private var dueProducts: [ExpiryRecord] = []
+    @State private var healthSoon: [FoodSafetyHealthItem] = []
+    @State private var remindersLoaded = false
+
     var body: some View {
         ZStack(alignment: .top) {
             AppColor.heroGradient
@@ -24,6 +28,7 @@ struct HomeView: View {
             }
             .refreshable {
                 await model.load(refresh: true)
+                await loadReminders()
             }
         }
         .background(AppColor.background)
@@ -31,6 +36,7 @@ struct HomeView: View {
             if model.snapshot == nil {
                 await model.load()
             }
+            if !remindersLoaded { await loadReminders() }
         }
     }
 
@@ -160,6 +166,7 @@ struct HomeView: View {
             } else {
                 moduleGrid
                 dataCards
+                reminderSection
             }
         }
         .padding(.horizontal, 16)
@@ -252,6 +259,148 @@ struct HomeView: View {
         .padding(.top, 14)
     }
 
+    // MARK: 今日提醒
+
+    private var reminderSection: some View {
+        VStack(spacing: 10) {
+            dueProductsCard
+            healthSoonCard
+        }
+        .padding(.top, 14)
+    }
+
+    private var dueProductsCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Circle().fill(AppColor.primary).frame(width: 6, height: 6)
+                Text("当天到期产品")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(AppColor.text)
+                Spacer()
+                Button("查看详情") { onOpenFeature("expiry") }
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(AppColor.primary)
+                    .buttonStyle(.plain)
+            }
+            if dueProducts.isEmpty {
+                HStack(spacing: 7) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundColor(Sem.ok)
+                    Text("今天没有到期产品")
+                        .font(.system(size: 12))
+                        .foregroundColor(AppColor.textSecondary)
+                }
+                .padding(.vertical, 2)
+            } else {
+                ForEach(dueProducts.prefix(3)) { item in
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.materialName.isEmpty ? "未命名物料" : item.materialName)
+                                .font(.system(size: 12.5, weight: .semibold))
+                                .foregroundColor(AppColor.text)
+                            Text(item.categoryName)
+                                .font(.system(size: 10.5))
+                                .foregroundColor(AppColor.textSecondary)
+                        }
+                        Spacer(minLength: 4)
+                        Text(dueTimeText(item.dueAt))
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(Sem.warn)
+                    }
+                }
+                if dueProducts.count > 3 {
+                    Text("共 \(dueProducts.count) 项，点击查看详情")
+                        .font(.system(size: 10.5))
+                        .foregroundColor(AppColor.textSecondary)
+                }
+            }
+        }
+        .padding(14)
+        .cardSurface(radius: 22)
+    }
+
+    private var healthSoonCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Circle().fill(AppColor.primary).frame(width: 6, height: 6)
+                Text("临期健康证提醒")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(AppColor.text)
+                Spacer()
+                Button("查看详情") { onOpenFeature("health") }
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(AppColor.primary)
+                    .buttonStyle(.plain)
+            }
+            if healthSoon.isEmpty {
+                HStack(spacing: 7) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundColor(Sem.ok)
+                    Text("全员健康证均在有效期内")
+                        .font(.system(size: 12))
+                        .foregroundColor(AppColor.textSecondary)
+                }
+                .padding(.vertical, 2)
+            } else {
+                ForEach(healthSoon.prefix(3)) { item in
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.name)
+                                .font(.system(size: 12.5, weight: .semibold))
+                                .foregroundColor(AppColor.text)
+                            Text(healthDetail(item))
+                                .font(.system(size: 10.5))
+                                .foregroundColor(AppColor.textSecondary)
+                        }
+                        Spacer(minLength: 4)
+                        Text(healthTag(item))
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundColor(item.state == "expired" ? Sem.bad : Sem.warn)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background((item.state == "expired" ? Sem.bad : Sem.warn).opacity(0.12), in: Capsule())
+                    }
+                }
+                if healthSoon.count > 3 {
+                    Text("共 \(healthSoon.count) 人临期或过期")
+                        .font(.system(size: 10.5))
+                        .foregroundColor(AppColor.textSecondary)
+                }
+            }
+        }
+        .padding(14)
+        .cardSurface(radius: 22)
+    }
+
+    private func dueTimeText(_ raw: String) -> String {
+        guard let space = raw.lastIndex(of: " ") else { return raw }
+        return String(raw[raw.index(after: space)...])
+    }
+
+    private func healthDetail(_ item: FoodSafetyHealthItem) -> String {
+        let position = item.position.isEmpty ? "员工" : item.position
+        return "\(position) · 有效期至 \(item.expiry)"
+    }
+
+    private func healthTag(_ item: FoodSafetyHealthItem) -> String {
+        if item.state == "expired" { return "已过期" }
+        if let days = item.days { return "剩 \(days) 天" }
+        return "即将到期"
+    }
+
+    private func loadReminders() async {
+        async let dueTask = try? await ExpiryRepository.dueList(date: Fmt.today())
+        async let healthTask = try? await FoodSafetyRepository.healthList()
+        let (due, health) = await (dueTask, healthTask)
+        dueProducts = (due ?? []).filter { !$0.isProcessed && !$0.isScrapped }
+        healthSoon = (health ?? [])
+            .filter { $0.state == "soon" || $0.state == "expired" }
+            .sorted { ($0.days ?? 999) < ($1.days ?? 999) }
+        remindersLoaded = true
+    }
+
     private func statRow(color: Color, title: String, value: Int) -> some View {
         HStack(spacing: 7) {
             Circle().fill(color).frame(width: 6, height: 6)
@@ -331,12 +480,18 @@ struct HomeView: View {
                 HomeModule(title: "报销审批", icon: "doc.text", route: "reimburse")
             ]
         }
+        // 与网页端员工导航保持一致
         return [
-            HomeModule(title: "任务中心", icon: "checklist", route: "tasks"),
-            HomeModule(title: "排班申请", icon: "calendar", route: "schedule"),
-            food, expiry, health, attendance, salary, score,
-            HomeModule(title: "报销", icon: "doc.text", route: "reimburse"),
-            contacts
+            HomeModule(title: "我的考勤", icon: "clock", route: "attendance"),
+            HomeModule(title: "我的日程", icon: "calendar", route: "agenda"),
+            HomeModule(title: "我的报销", icon: "doc.text", route: "reimburse"),
+            HomeModule(title: "门店通讯", icon: "person.2", route: "contacts"),
+            food,
+            HomeModule(title: "综合星级", icon: "star", route: "score"),
+            HomeModule(title: "物料报废", icon: "shippingbox", route: "scrap"),
+            HomeModule(title: "上新学习", icon: "sparkles", route: "learning"),
+            HomeModule(title: "涨薪申请", icon: "arrow.up.circle", route: "raise"),
+            HomeModule(title: "匿名反馈", icon: "envelope", route: "feedback")
         ]
     }
 

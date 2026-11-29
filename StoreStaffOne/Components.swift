@@ -77,11 +77,13 @@ struct WhitePanel<Content: View>: View {
     }
 
     var body: some View {
-        content
-            .frame(maxWidth: .infinity, alignment: .top)
-            .background(AppColor.surface)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous))
-            .padding(.top, -22)
+        VStack(spacing: 0) {
+            content
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(AppColor.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous))
+        .padding(.top, -22)
     }
 }
 
