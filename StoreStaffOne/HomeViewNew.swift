@@ -13,6 +13,8 @@ struct HomeView: View {
 
     @State private var dueProducts: [ExpiryRecord] = []
     @State private var healthSoon: [FoodSafetyHealthItem] = []
+    @State private var notices: [NoticeInfo] = []
+    @State private var noticeIndex = 0
     @State private var remindersLoaded = false
 
     var body: some View {
@@ -181,22 +183,38 @@ struct HomeView: View {
 
     private var noticeBar: some View {
         Button {
-            onOpenFeature("foodSafety")
+            onOpenMessages()
         } label: {
             HStack(spacing: 10) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(AppColor.brandGradient)
                         .frame(width: 30, height: 30)
-                    Image(systemName: "checkmark.shield.fill")
-                        .font(.system(size: 14, weight: .semibold))
+                    Image(systemName: "megaphone.fill")
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(.white)
                 }
-                Text("食安记录请于打烊前完成归档")
-                    .font(.system(size: 11.5, weight: .semibold))
-                    .foregroundColor(Color(light: 0x5C1913, dark: 0xFFD7D2))
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(currentNoticeTitle)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundColor(Color(light: 0x5C1913, dark: 0xFFD7D2))
+                        .lineLimit(1)
+                        .id("notice-\(noticeIndex)")
+                        .transition(.opacity)
+                    if notices.count > 1 {
+                        Text("公告 \(safeNoticeIndex + 1)/\(notices.count)")
+                            .font(.system(size: 9))
+                            .foregroundColor(AppColor.primary.opacity(0.55))
+                    }
+                }
                 Spacer(minLength: 4)
+                HStack(spacing: 3) {
+                    ForEach(0..<min(notices.count, 5), id: \.self) { index in
+                        Capsule()
+                            .fill(index == safeNoticeIndex ? AppColor.primary : AppColor.primary.opacity(0.22))
+                            .frame(width: index == safeNoticeIndex ? 10 : 4, height: 4)
+                    }
+                }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundColor(AppColor.primary.opacity(0.5))
@@ -206,6 +224,26 @@ struct HomeView: View {
             .background(AppColor.primaryContainer, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(PressScaleButtonStyle())
+        .task(id: notices.count) {
+            guard notices.count > 1 else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 4_000_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    noticeIndex = (safeNoticeIndex + 1) % notices.count
+                }
+            }
+        }
+    }
+
+    private var safeNoticeIndex: Int {
+        guard !notices.isEmpty else { return 0 }
+        return noticeIndex % notices.count
+    }
+
+    private var currentNoticeTitle: String {
+        guard !notices.isEmpty else { return "暂无新公告" }
+        return notices[safeNoticeIndex].title
     }
 
     private var moduleGrid: some View {
@@ -397,11 +435,13 @@ struct HomeView: View {
         async let healthTask = try? await (isSuper
             ? FoodSafetyRepository.healthVerifyList()
             : FoodSafetyRepository.healthList())
-        let (due, health) = await (dueTask, healthTask)
+        async let noticeTask = try? await NoticeRepository.list()
+        let (due, health, noticeList) = await (dueTask, healthTask, noticeTask)
         dueProducts = (due ?? []).filter { !$0.isProcessed && !$0.isScrapped }
         healthSoon = (health ?? [])
             .filter { $0.state == "soon" || $0.state == "expired" }
             .sorted { ($0.days ?? 999) < ($1.days ?? 999) }
+        notices = Array((noticeList ?? []).prefix(5))
         remindersLoaded = true
     }
 
@@ -491,7 +531,7 @@ struct HomeView: View {
             HomeModule(title: "我的报销", icon: "doc.text", route: "reimburse"),
             HomeModule(title: "门店通讯", icon: "person.2", route: "contacts"),
             food,
-            HomeModule(title: "综合星级", icon: "star", route: "score"),
+            HomeModule(title: "综合星级", icon: "star", route: "reviews"),
             HomeModule(title: "物料报废", icon: "shippingbox", route: "scrap"),
             HomeModule(title: "上新学习", icon: "sparkles", route: "learning"),
             HomeModule(title: "涨薪申请", icon: "arrow.up.circle", route: "raise"),

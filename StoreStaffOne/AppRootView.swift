@@ -132,6 +132,10 @@ struct MainTabView: View {
     @StateObject private var reimburseModel = ReimburseViewModel()
     @StateObject private var contactsModel = ContactsViewModel()
     @StateObject private var agendaModel = AgendaViewModel()
+    @StateObject private var reviewModel = ReviewViewModel()
+    @StateObject private var scrapModel = ScrapViewModel()
+    @StateObject private var learnModel = NewLearnViewModel()
+    @StateObject private var raiseModel = RaiseViewModel()
 
     @State private var tab = 0
     @State private var overlay: String?
@@ -210,6 +214,16 @@ struct MainTabView: View {
                 ContactsView(model: contactsModel, onBack: { self.overlay = nil })
             } else if overlay == "agenda" {
                 AgendaView(model: agendaModel, onBack: { self.overlay = nil })
+            } else if overlay == "reviews" {
+                ReviewsView(model: reviewModel, isSuper: isSuper, onBack: { self.overlay = nil })
+            } else if overlay == "scrap" {
+                ScrapView(model: scrapModel, onBack: { self.overlay = nil })
+            } else if overlay == "learning" {
+                NewLearnView(model: learnModel, isSuper: isSuper, onBack: { self.overlay = nil })
+            } else if overlay == "raise" {
+                RaiseView(model: raiseModel, onBack: { self.overlay = nil })
+            } else if overlay == "feedback" {
+                FeedbackView(onBack: { self.overlay = nil })
             } else {
                 profileTab
             }
@@ -365,7 +379,8 @@ struct MainTabView: View {
             overlay = "messages"
         case "profile":
             tab = 4
-        case "attendance", "salary", "score", "reimburse", "contacts", "agenda":
+        case "attendance", "salary", "score", "reimburse", "contacts", "agenda",
+             "reviews", "scrap", "learning", "raise", "feedback":
             overlay = route
         default:
             tab = 0
@@ -393,14 +408,8 @@ struct MainTabView: View {
             tab = 3
         case "attendance", "salary", "score", "reimburse", "contacts", "agenda":
             overlay = route
-        case "scrap":
-            comingSoon = ComingSoonRoute(title: "物料报废", icon: "shippingbox")
-        case "learning":
-            comingSoon = ComingSoonRoute(title: "上新学习", icon: "sparkles")
-        case "raise":
-            comingSoon = ComingSoonRoute(title: "涨薪申请", icon: "arrow.up.circle")
-        case "feedback":
-            comingSoon = ComingSoonRoute(title: "匿名反馈", icon: "envelope")
+        case "reviews", "scrap", "learning", "raise", "feedback":
+            overlay = route
         default:
             break
         }

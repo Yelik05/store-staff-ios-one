@@ -230,6 +230,8 @@ enum Fmt {
 
     static func today() -> String { dayFormatter.string(from: Date()) }
     static func currentMonth() -> String { monthFormatter.string(from: Date()) }
+    static func monthKey(_ date: Date) -> String { monthFormatter.string(from: date) }
+    static func day(_ date: Date) -> String { dayFormatter.string(from: date) }
 
     static func monthLabel() -> String {
         let f = DateFormatter()
