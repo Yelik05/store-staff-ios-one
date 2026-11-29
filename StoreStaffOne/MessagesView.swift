@@ -651,32 +651,40 @@ struct ConversationView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 9) {
             Button(action: onBack) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(AppColor.text)
-                    .frame(width: 40, height: 40)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Color.white.opacity(0.18), in: Circle())
             }
+            .buttonStyle(PressScaleButtonStyle())
             Circle()
-                .fill(AppColor.primaryContainer)
-                .frame(width: 30, height: 30)
+                .fill(Color.white.opacity(0.22))
+                .frame(width: 32, height: 32)
                 .overlay(
                     Text(String(thread.peerName.prefix(1)))
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(AppColor.primary)
+                        .foregroundColor(.white)
                 )
-            Text(thread.peerName.isEmpty ? "同事" : thread.peerName)
-                .font(.ssBody14)
-                .foregroundColor(AppColor.text)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(thread.peerName.isEmpty ? "同事" : thread.peerName)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(.white)
+                Text("门店私信")
+                    .font(.system(size: 10))
+                    .foregroundColor(.white.opacity(0.7))
+            }
             Spacer()
             if model.conversationLoading {
-                ProgressView().scaleEffect(0.7).padding(.trailing, 12)
+                ProgressView().scaleEffect(0.7).tint(.white)
             }
         }
-        .padding(.vertical, 4)
-        .background(AppColor.surface)
-        .overlay(Rectangle().fill(AppColor.outline).frame(height: 0.5), alignment: .bottom)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 20)
+        .background(AppColor.heroGradient.ignoresSafeArea(edges: .top))
     }
 
     private func bubble(_ message: MessageItem) -> some View {

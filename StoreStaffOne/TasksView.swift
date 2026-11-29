@@ -1095,24 +1095,29 @@ struct ArchiveView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 4) {
+            HStack(spacing: 10) {
                 Button(action: onBack) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(AppColor.text)
-                        .frame(width: 40, height: 40)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(width: 34, height: 34)
+                        .background(Color.white.opacity(0.18), in: Circle())
                 }
-                Text(archive.kind == .overdue ? "逾期任务" : "已完成任务")
-                    .font(.ssTitle3)
-                    .foregroundColor(AppColor.text)
+                .buttonStyle(PressScaleButtonStyle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(archive.kind == .overdue ? "逾期任务" : "已完成任务")
+                        .font(.ssTitle3)
+                        .foregroundColor(.white)
+                    Text("共 \(archive.items.count) 项")
+                        .font(.system(size: 11))
+                        .foregroundColor(.white.opacity(0.76))
+                }
                 Spacer()
-                Text("共 \(archive.items.count) 项")
-                    .font(.ssSmall)
-                    .foregroundColor(AppColor.textSecondary)
-                    .padding(.trailing, 12)
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 30)
+            .background(AppColor.heroGradient.ignoresSafeArea(edges: .top))
 
             if archive.kind == .completed {
                 HStack {
