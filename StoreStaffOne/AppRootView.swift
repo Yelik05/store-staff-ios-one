@@ -469,25 +469,24 @@ struct ProfileView: View {
     @State private var avatarError: String?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 4) {
-                    if showBack {
-                        Button(action: onBack) {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundColor(AppColor.text)
-                                .frame(width: 40, height: 40)
-                        }
+        VStack(spacing: 0) {
+            RedPageHeader(title: "我的", subtitle: roleLabel(role)) {
+                if showBack {
+                    Button(action: onBack) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(.white)
+                            .frame(width: 34, height: 34)
+                            .background(Color.white.opacity(0.18), in: Circle())
                     }
-                    Text("我的")
-                        .font(showBack ? .ssTitle3 : .ssHeadline)
-                        .foregroundColor(AppColor.text)
-                    Spacer()
+                    .buttonStyle(PressScaleButtonStyle())
                 }
-                .padding(.top, 4)
+            }
 
-                HStack(spacing: 12) {
+            WhitePanel {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack(spacing: 12) {
                     Group {
                         if avatarKey.isEmpty {
                             Circle()
@@ -580,7 +579,11 @@ struct ProfileView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 28)
             }
-            .padding(.horizontal, 16)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 14)
+                }
+                .frame(maxHeight: .infinity)
+            }
         }
         .screenBackground()
         .sheet(isPresented: $showAccountInfo) {

@@ -6,7 +6,7 @@ import SwiftUI
 struct ModuleTile: View {
     let title: String
     let systemImage: String
-    let gradient: LinearGradient
+    let color: Color
     let action: () -> Void
 
     var body: some View {
@@ -14,7 +14,7 @@ struct ModuleTile: View {
             VStack(spacing: 7) {
                 ZStack {
                     RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
-                        .fill(gradient)
+                        .fill(color)
                         .frame(width: 46, height: 46)
                         .shadow(color: Color.black.opacity(0.10), radius: 6, x: 0, y: 3)
                     Image(systemName: systemImage)

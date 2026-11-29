@@ -206,7 +206,7 @@ struct HomeView: View {
             spacing: 15
         ) {
             ForEach(modules) { item in
-                ModuleTile(title: item.title, systemImage: item.icon, gradient: item.gradient) {
+                ModuleTile(title: item.title, systemImage: item.icon, color: AppColor.primary) {
                     open(route: item.route)
                 }
             }
@@ -241,9 +241,9 @@ struct HomeView: View {
                         .foregroundColor(AppColor.text)
                     Spacer()
                 }
-                quickRow("食安档案", "checkmark.shield", AppColor.moduleRed, route: "foodSafety")
-                quickRow("效期检查", "clock", AppColor.moduleGold, route: "expiry")
-                quickRow("健康证", "doc.text", AppColor.moduleTeal, route: "health")
+                quickRow("食安档案", "checkmark.shield")
+                quickRow("效期检查", "clock")
+                quickRow("健康证", "doc.text")
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -267,14 +267,14 @@ struct HomeView: View {
         .padding(.top, 11)
     }
 
-    private func quickRow(_ title: String, _ icon: String, _ gradient: LinearGradient, route: String) -> some View {
+    private func quickRow(_ title: String, _ icon: String) -> some View {
         Button {
-            open(route: route)
+            open(route: quickRoute(title))
         } label: {
             HStack(spacing: 7) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(gradient)
+                        .fill(AppColor.primary)
                         .frame(width: 22, height: 22)
                     Image(systemName: icon)
                         .font(.system(size: 11, weight: .semibold))
@@ -308,37 +308,44 @@ struct HomeView: View {
         var id: String { title }
         let title: String
         let icon: String
-        let gradient: LinearGradient
         let route: String
     }
 
     private var modules: [HomeModule] {
-        let food = HomeModule(title: "食安档案", icon: "checkmark.shield", gradient: AppColor.moduleRed, route: "foodSafety")
-        let expiry = HomeModule(title: "效期检查", icon: "clock", gradient: AppColor.moduleGold, route: "expiry")
-        let health = HomeModule(title: "健康证", icon: "doc.text", gradient: AppColor.moduleTeal, route: "health")
-        let attendance = HomeModule(title: "考勤打卡", icon: "qrcode.viewfinder", gradient: AppColor.moduleBlue, route: "attendance")
-        let salary = HomeModule(title: "薪资单", icon: "creditcard", gradient: AppColor.moduleGold, route: "salary")
-        let score = HomeModule(title: "量化分", icon: "star", gradient: AppColor.moduleBlue, route: "score")
-        let contacts = HomeModule(title: "通讯录", icon: "person.2", gradient: AppColor.moduleTeal, route: "contacts")
+        let food = HomeModule(title: "食安档案", icon: "checkmark.shield", route: "foodSafety")
+        let expiry = HomeModule(title: "效期检查", icon: "clock", route: "expiry")
+        let health = HomeModule(title: "健康证", icon: "doc.text", route: "health")
+        let attendance = HomeModule(title: "考勤打卡", icon: "qrcode.viewfinder", route: "attendance")
+        let salary = HomeModule(title: "薪资单", icon: "creditcard", route: "salary")
+        let score = HomeModule(title: "量化分", icon: "star", route: "score")
+        let contacts = HomeModule(title: "通讯录", icon: "person.2", route: "contacts")
         if isAdmin {
             return [
-                HomeModule(title: "审核中心", icon: "tray.full", gradient: AppColor.moduleRed, route: "review"),
-                HomeModule(title: "团队管理", icon: "person.3", gradient: AppColor.moduleOrange, route: "team"),
-                HomeModule(title: "任务模板", icon: "doc.on.doc", gradient: AppColor.moduleGold, route: "taskTemplates"),
+                HomeModule(title: "审核中心", icon: "tray.full", route: "review"),
+                HomeModule(title: "团队管理", icon: "person.3", route: "team"),
+                HomeModule(title: "任务模板", icon: "doc.on.doc", route: "taskTemplates"),
                 food, expiry, health,
-                HomeModule(title: "考勤管理", icon: "qrcode.viewfinder", gradient: AppColor.moduleBlue, route: "attendance"),
+                HomeModule(title: "考勤管理", icon: "qrcode.viewfinder", route: "attendance"),
                 salary,
                 score,
-                HomeModule(title: "报销审批", icon: "doc.text", gradient: AppColor.moduleOrange, route: "reimburse")
+                HomeModule(title: "报销审批", icon: "doc.text", route: "reimburse")
             ]
         }
         return [
-            HomeModule(title: "任务中心", icon: "checklist", gradient: AppColor.moduleRed, route: "tasks"),
-            HomeModule(title: "排班申请", icon: "calendar", gradient: AppColor.moduleOrange, route: "schedule"),
+            HomeModule(title: "任务中心", icon: "checklist", route: "tasks"),
+            HomeModule(title: "排班申请", icon: "calendar", route: "schedule"),
             food, expiry, health, attendance, salary, score,
-            HomeModule(title: "报销", icon: "doc.text", gradient: AppColor.moduleOrange, route: "reimburse"),
+            HomeModule(title: "报销", icon: "doc.text", route: "reimburse"),
             contacts
         ]
+    }
+
+    private func quickRoute(_ title: String) -> String {
+        switch title {
+        case "食安档案": return "foodSafety"
+        case "效期检查": return "expiry"
+        default: return "health"
+        }
     }
 
     private func open(route: String) {

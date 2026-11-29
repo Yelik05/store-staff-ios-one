@@ -206,8 +206,22 @@ struct ScheduleView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
-                header
-                content
+                RedPageHeader(title: "排班与排休", subtitle: Fmt.monthLabel() + " · 申请与审批进度") {
+                    Button {
+                        Task { await model.load(refresh: true) }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Color.white.opacity(0.18), in: Circle())
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                }
+                WhitePanel {
+                    content
+                        .frame(maxHeight: .infinity)
+                }
             }
             if let flash = model.flash {
                 ToastBanner(flash: flash)
@@ -291,6 +305,8 @@ struct ScheduleView: View {
                     Spacer().frame(height: 20)
                 }
                 .padding(.horizontal, 16)
+                .padding(.top, 14)
+                .padding(.bottom, 90)
             }
             .refreshable {
                 await model.load(refresh: true)

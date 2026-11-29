@@ -542,8 +542,13 @@ struct AttendanceView: View {
     var body: some View {
         VStack(spacing: 0) {
             DetailHeader(title: "考勤", subtitle: "月度出勤与异常明细", onBack: onBack)
-            monthBar
-            content
+            WhitePanel {
+                VStack(spacing: 0) {
+                    monthBar
+                    content
+                }
+                .frame(maxHeight: .infinity)
+            }
         }
         .screenBackground()
         .task {
@@ -764,7 +769,10 @@ struct SalaryView: View {
     var body: some View {
         VStack(spacing: 0) {
             DetailHeader(title: "薪资", subtitle: "月度工资与扣款明细", onBack: onBack)
-            content
+            WhitePanel {
+                content
+                    .frame(maxHeight: .infinity)
+            }
         }
         .screenBackground()
         .task {
@@ -1018,7 +1026,10 @@ struct ScoreView: View {
     var body: some View {
         VStack(spacing: 0) {
             DetailHeader(title: "量化分", subtitle: "维度得分与加减分明细", onBack: onBack)
-            content
+            WhitePanel {
+                content
+                    .frame(maxHeight: .infinity)
+            }
         }
         .screenBackground()
         .task {
@@ -1402,8 +1413,13 @@ struct ReimburseView: View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 header
-                filterRow
-                content
+                WhitePanel {
+                    VStack(spacing: 0) {
+                        filterRow
+                        content
+                    }
+                    .frame(maxHeight: .infinity)
+                }
             }
             if let flash = model.flash {
                 ToastBanner(flash: flash)
@@ -1429,37 +1445,42 @@ struct ReimburseView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 10) {
             Button(action: onBack) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(AppColor.text)
-                    .frame(width: 40, height: 40)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Color.white.opacity(0.18), in: Circle())
             }
-            VStack(alignment: .leading, spacing: 2) {
+            .buttonStyle(PressScaleButtonStyle())
+            VStack(alignment: .leading, spacing: 3) {
                 Text("我的报销")
                     .font(.ssTitle3)
-                    .foregroundColor(AppColor.text)
+                    .foregroundColor(.white)
                 Text(model.claims.isEmpty ? "提交与审批进度" : "当前 \(model.claims.count) 条记录")
-                    .font(.ssCaption)
-                    .foregroundColor(AppColor.textSecondary)
+                    .font(.system(size: 11))
+                    .foregroundColor(.white.opacity(0.76))
             }
             Spacer()
             Button {
                 model.openCreate()
             } label: {
                 Text("新建")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(.white)
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(AppColor.primary)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+                    .padding(.vertical, 7)
+                    .background(Color.white.opacity(0.20), in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.28), lineWidth: 0.8))
             }
-            .buttonStyle(.plain)
-            .padding(.trailing, 12)
+            .buttonStyle(PressScaleButtonStyle())
         }
-        .padding(.vertical, 4)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 34)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColor.heroGradient.ignoresSafeArea(edges: .top))
     }
 
     private var filterRow: some View {
@@ -2001,8 +2022,13 @@ struct ContactsView: View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 header
-                searchBox
-                content
+                WhitePanel {
+                    VStack(spacing: 0) {
+                        searchBox
+                        content
+                    }
+                    .frame(maxHeight: .infinity)
+                }
             }
             if let flash = model.flash {
                 ToastBanner(flash: flash)
@@ -2022,30 +2048,35 @@ struct ContactsView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 10) {
             Button(action: onBack) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(AppColor.text)
-                    .frame(width: 40, height: 40)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Color.white.opacity(0.18), in: Circle())
             }
-            VStack(alignment: .leading, spacing: 2) {
+            .buttonStyle(PressScaleButtonStyle())
+            VStack(alignment: .leading, spacing: 3) {
                 Text("门店通讯录")
                     .font(.ssTitle3)
-                    .foregroundColor(AppColor.text)
+                    .foregroundColor(.white)
                 Text(model.storeName.isEmpty ? "点击同事查看电话与私信" : model.storeName)
-                    .font(.ssCaption)
-                    .foregroundColor(AppColor.textSecondary)
+                    .font(.system(size: 11))
+                    .foregroundColor(.white.opacity(0.76))
             }
             Spacer()
             if !model.list.isEmpty {
                 Text("\(model.list.count) 人")
-                    .font(.ssCaption)
-                    .foregroundColor(AppColor.textSecondary)
-                    .padding(.trailing, 12)
+                    .font(.system(size: 11))
+                    .foregroundColor(.white.opacity(0.8))
             }
         }
-        .padding(.vertical, 4)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 34)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColor.heroGradient.ignoresSafeArea(edges: .top))
     }
 
     private var searchBox: some View {
@@ -2395,8 +2426,13 @@ struct AgendaView: View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 header
-                if model.canViewAll { scopeTabs }
-                content
+                WhitePanel {
+                    VStack(spacing: 0) {
+                        if model.canViewAll { scopeTabs }
+                        content
+                    }
+                    .frame(maxHeight: .infinity)
+                }
             }
             if let flash = model.flash {
                 ToastBanner(flash: flash)
@@ -2430,37 +2466,42 @@ struct AgendaView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 10) {
             Button(action: onBack) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(AppColor.text)
-                    .frame(width: 40, height: 40)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Color.white.opacity(0.18), in: Circle())
             }
-            VStack(alignment: .leading, spacing: 2) {
+            .buttonStyle(PressScaleButtonStyle())
+            VStack(alignment: .leading, spacing: 3) {
                 Text("日程")
                     .font(.ssTitle3)
-                    .foregroundColor(AppColor.text)
+                    .foregroundColor(.white)
                 Text(model.scope == "all" ? "门店全部日程" : "我的日程")
-                    .font(.ssCaption)
-                    .foregroundColor(AppColor.textSecondary)
+                    .font(.system(size: 11))
+                    .foregroundColor(.white.opacity(0.76))
             }
             Spacer()
             Button {
                 model.startCreate()
             } label: {
                 Text("新建")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(.white)
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(AppColor.primary)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+                    .padding(.vertical, 7)
+                    .background(Color.white.opacity(0.20), in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.28), lineWidth: 0.8))
             }
-            .buttonStyle(.plain)
-            .padding(.trailing, 12)
+            .buttonStyle(PressScaleButtonStyle())
         }
-        .padding(.vertical, 4)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 34)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColor.heroGradient.ignoresSafeArea(edges: .top))
     }
 
     private var scopeTabs: some View {
@@ -2804,24 +2845,30 @@ struct DetailHeader: View {
     let onBack: () -> Void
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 10) {
             Button(action: onBack) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(AppColor.text)
-                    .frame(width: 40, height: 40)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Color.white.opacity(0.18), in: Circle())
             }
-            VStack(alignment: .leading, spacing: 2) {
+            .buttonStyle(PressScaleButtonStyle())
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.ssTitle3)
-                    .foregroundColor(AppColor.text)
+                    .foregroundColor(.white)
                 Text(subtitle)
-                    .font(.ssCaption)
-                    .foregroundColor(AppColor.textSecondary)
+                    .font(.system(size: 11))
+                    .foregroundColor(.white.opacity(0.76))
             }
             Spacer()
         }
-        .padding(.vertical, 4)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 34)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColor.heroGradient.ignoresSafeArea(edges: .top))
     }
 }
 

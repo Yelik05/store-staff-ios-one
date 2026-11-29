@@ -296,58 +296,55 @@ struct MessagesView: View {
 
     private var inbox: some View {
         VStack(spacing: 0) {
-            header
-            scopeTabs
-            content
-            pager
+            RedPageHeader(title: "消息通知", subtitle: "公告、任务提醒与门店私信") {
+                HStack(spacing: 8) {
+                    Button(action: onBack) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(.white)
+                            .frame(width: 30, height: 30)
+                            .background(Color.white.opacity(0.18), in: Circle())
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                    Button {
+                        showAnnouncements = true
+                    } label: {
+                        Text("公告")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.white.opacity(0.18), in: Capsule())
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                    if model.scope != .privateThreads {
+                        Button {
+                            Task { await model.markAllRead() }
+                        } label: {
+                            Text("全部已读")
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Color.white.opacity(0.18), in: Capsule())
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                    }
+                }
+            }
+            WhitePanel {
+                VStack(spacing: 0) {
+                    scopeTabs
+                    content
+                    pager
+                }
+                .frame(maxHeight: .infinity)
+            }
         }
     }
 
     private var header: some View {
-        HStack(spacing: 4) {
-            Button(action: onBack) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(AppColor.text)
-                    .frame(width: 40, height: 40)
-            }
-            Text("消息通知")
-                .font(.ssTitle3)
-                .foregroundColor(AppColor.text)
-            Spacer()
-            Button {
-                showAnnouncements = true
-            } label: {
-                Text("公告")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(AppColor.textSecondary)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: Radius.badge, style: .continuous)
-                            .stroke(AppColor.outline, lineWidth: 1)
-                    )
-            }
-            .buttonStyle(.plain)
-            if model.scope != .privateThreads {
-                Button {
-                    Task { await model.markAllRead() }
-                } label: {
-                    Text("全部已读")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(AppColor.primary)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 7)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: Radius.badge, style: .continuous)
-                                .stroke(AppColor.primary.opacity(0.45), lineWidth: 1)
-                        )
-                }
-                .buttonStyle(.plain)
-                .padding(.trailing, 12)
-            }
-        }
-        .padding(.vertical, 4)
+        EmptyView()
     }
 
     private var scopeTabs: some View {
@@ -356,34 +353,35 @@ struct MessagesView: View {
                 Button {
                     Task { await model.setScope(scope) }
                 } label: {
-                    VStack(spacing: 4) {
-                        HStack(spacing: 3) {
-                            Text(scope.label)
-                                .font(.system(size: 13, weight: model.scope == scope ? .semibold : .regular))
-                            let badge = badgeCount(scope)
-                            if badge > 0 {
-                                Text("\(badge)")
-                                    .font(.system(size: 9, weight: .medium))
-                                    .foregroundColor(.white)
-                                    .padding(.horizontal, 4)
-                                    .padding(.vertical, 1)
-                                    .background(Sem.bad)
-                                    .clipShape(Capsule())
-                            }
+                    HStack(spacing: 3) {
+                        Text(scope.label)
+                            .font(.system(size: 11.5, weight: model.scope == scope ? .semibold : .regular))
+                        let badge = badgeCount(scope)
+                        if badge > 0 {
+                            Text("\(badge)")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundColor(model.scope == scope ? .white.opacity(0.85) : AppColor.textSecondary)
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .background(Color.white.opacity(model.scope == scope ? 0.22 : 0.6), in: Capsule())
                         }
-                        .foregroundColor(model.scope == scope ? AppColor.primary : AppColor.textSecondary)
-                        Rectangle()
-                            .fill(model.scope == scope ? AppColor.primary : Color.clear)
-                            .frame(height: 2)
                     }
+                    .foregroundColor(model.scope == scope ? .white : AppColor.textSecondary)
                     .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background(
+                        Capsule(style: .continuous)
+                            .fill(model.scope == scope ? AnyShapeStyle(AppColor.brandGradient) : AnyShapeStyle(Color.clear))
+                    )
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
             }
         }
+        .padding(4)
+        .background(Color(light: 0xF1EFEB, dark: 0x232322), in: Capsule(style: .continuous))
         .padding(.horizontal, 16)
-        .padding(.bottom, 4)
+        .padding(.top, 14)
     }
 
     private func badgeCount(_ scope: MessagesViewModel.Scope) -> Int {
