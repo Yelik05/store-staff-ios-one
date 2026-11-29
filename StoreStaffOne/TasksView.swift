@@ -498,39 +498,46 @@ struct TasksView: View {
 
     private var mainList: some View {
         VStack(spacing: 0) {
-            header
-            filterRow
-            if model.loading && model.overview == nil {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if model.overview == nil {
-                ErrorStateView(message: model.error ?? "加载失败") {
-                    Task { await model.load(refresh: true) }
+            RedPageHeader(
+                title: "任务",
+                subtitle: "今日待完成 \(model.overview?.todayPending ?? 0) 项" + ((model.overview?.overdueCount ?? 0) > 0 ? " · 逾期 \(model.overview?.overdueCount ?? 0) 项" : "")
+            ) {
+                HStack(spacing: 6) {
+                    roleBadge("已完成") { model.openArchive(.completed) }
+                    if (model.overview?.overdueCount ?? 0) > 0 {
+                        roleBadge("逾期 \(model.overview?.overdueCount ?? 0)") { model.openArchive(.overdue) }
+                    }
                 }
-            } else {
-                taskList
+            }
+            WhitePanel {
+                VStack(spacing: 0) {
+                    filterRow
+                    if model.loading && model.overview == nil {
+                        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else if model.overview == nil {
+                        ErrorStateView(message: model.error ?? "加载失败") {
+                            Task { await model.load(refresh: true) }
+                        }
+                    } else {
+                        taskList
+                    }
+                }
+                .frame(maxHeight: .infinity)
             }
         }
     }
 
-    private var header: some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("我的任务")
-                    .font(.ssTitle)
-                    .foregroundColor(AppColor.text)
-                Text("今日待完成 \(model.overview?.todayPending ?? 0) 项" + ((model.overview?.overdueCount ?? 0) > 0 ? " · 逾期 \(model.overview?.overdueCount ?? 0) 项" : ""))
-                    .font(.ssSmall)
-                    .foregroundColor(AppColor.textSecondary)
-            }
-            Spacer(minLength: 0)
-            EntryChip(
-                text: (model.overview?.overdueCount ?? 0) > 0 ? "逾期 \(model.overview?.overdueCount ?? 0)" : "逾期",
-                highlight: (model.overview?.overdueCount ?? 0) > 0
-            ) { model.openArchive(.overdue) }
-            EntryChip(text: "已完成", highlight: false) { model.openArchive(.completed) }
+    private func roleBadge(_ text: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(text)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundColor(.white.opacity(0.92))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(Color.white.opacity(0.20), in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.28), lineWidth: 0.8))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .buttonStyle(PressScaleButtonStyle())
     }
 
     private var filterRow: some View {
@@ -542,19 +549,26 @@ struct TasksView: View {
                         model.setFilter(filter)
                     } label: {
                         Text(filter.label)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(selected ? AppColor.primary : AppColor.textSecondary)
-                            .padding(.horizontal, 12)
+                            .font(.system(size: 12, weight: selected ? .semibold : .medium))
+                            .foregroundColor(selected ? .white : AppColor.textSecondary)
+                            .padding(.horizontal, 13)
                             .padding(.vertical, 7)
-                            .background(selected ? AppColor.primaryContainer : AppColor.surface)
+                            .background(selected ? AnyShapeStyle(AppColor.brandGradient) : AnyShapeStyle(AppColor.surface))
                             .clipShape(Capsule())
+                            .overlay(
+                                Capsule().strokeBorder(
+                                    selected ? Color.clear : AppColor.outline.opacity(0.8),
+                                    lineWidth: 0.8
+                                )
+                            )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                 }
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 16)
         }
-        .padding(.bottom, 4)
+        .padding(.top, 14)
+        .padding(.bottom, 6)
     }
 
     private var taskList: some View {

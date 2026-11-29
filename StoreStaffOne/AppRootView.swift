@@ -135,6 +135,7 @@ struct MainTabView: View {
 
     @State private var tab = 0
     @State private var overlay: String?
+    @State private var foodSegment = 0
     @State private var didHandleInitialRoute = false
 
     private var isAdmin: Bool { role == "admin" || role == "superadmin" }
@@ -215,7 +216,7 @@ struct MainTabView: View {
             case 2:
                 TeamView(role: role)
             case 3:
-                FoodSafetyView(isAdmin: true, isSuper: isSuper)
+                FoodSafetyView(isAdmin: true, isSuper: isSuper, segment: $foodSegment)
             case 4:
                 profileTab
             default:
@@ -228,7 +229,7 @@ struct MainTabView: View {
             case 2:
                 ScheduleView(model: scheduleModel)
             case 3:
-                FoodSafetyView(isAdmin: false, isSuper: false)
+                FoodSafetyView(isAdmin: false, isSuper: false, segment: $foodSegment)
             case 4:
                 profileTab
             default:
@@ -241,12 +242,13 @@ struct MainTabView: View {
         HomeView(
             model: homeModel,
             unreadCount: messagesModel.unreadBadge,
+            isAdmin: isAdmin,
             onOpenSchedule: {
                 tab = isAdmin ? 1 : 2
             },
             onOpenProfile: { tab = 4 },
             onOpenMessages: { overlay = "messages" },
-            onOpenFeature: { overlay = $0 }
+            onOpenFeature: { handleFeature($0) }
         )
     }
 
@@ -266,56 +268,60 @@ struct MainTabView: View {
         )
     }
 
-    /// 浮动胶囊底栏：玻璃材质 + 选中胶囊，贴近 iOS 最新版标签栏观感。
+    /// 白底标签栏（Design v1.0）：发丝线 + 选中红色圆角方块。
     private var bottomBar: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 0) {
             ForEach(tabs.indices, id: \.self) { index in
                 let item = tabs[index]
                 let selected = tab == index
                 Button {
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                         tab = index
                         overlay = nil
                     }
                 } label: {
-                    VStack(spacing: 3) {
+                    VStack(spacing: 4) {
                         ZStack(alignment: .topTrailing) {
-                            Image(systemName: selected ? item.2 : item.1)
-                                .font(.system(size: 19, weight: selected ? .semibold : .regular))
-                                .symbolRenderingMode(.hierarchical)
+                            ZStack {
+                                if selected {
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .fill(AppColor.primary)
+                                        .frame(width: 30, height: 26)
+                                        .shadow(color: AppColor.primary.opacity(0.28), radius: 5, x: 0, y: 3)
+                                }
+                                Image(systemName: item.1)
+                                    .font(.system(size: 16, weight: selected ? .semibold : .regular))
+                                    .symbolRenderingMode(.hierarchical)
+                                    .foregroundColor(selected ? .white : AppColor.textSecondary)
+                            }
+                            .frame(width: 30, height: 26)
                             if index == 1 && !isAdmin && taskBadge {
                                 Circle()
                                     .fill(Sem.bad)
-                                    .frame(width: 7, height: 7)
-                                    .offset(x: 5, y: -3)
+                                    .frame(width: 6, height: 6)
+                                    .offset(x: 3, y: -2)
                             }
                         }
                         Text(item.0)
-                            .font(.ssTab)
+                            .font(.system(size: 10, weight: selected ? .semibold : .medium))
                             .lineLimit(1)
+                            .foregroundColor(selected ? AppColor.primary : AppColor.textSecondary)
                     }
-                    .foregroundColor(selected ? AppColor.primary : AppColor.textSecondary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(selected ? AppColor.primary.opacity(0.12) : Color.clear)
-                    )
+                    .padding(.top, 8)
+                    .padding(.bottom, 2)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScaleButtonStyle())
             }
         }
-        .padding(6)
-        .background(.ultraThinMaterial, in: Capsule(style: .continuous))
-        .background(AppColor.surface.opacity(0.5), in: Capsule(style: .continuous))
-        .overlay(
-            Capsule(style: .continuous)
-                .strokeBorder(AppColor.glassEdge, lineWidth: 0.9)
-        )
-        .shadow(color: AppColor.cardShadow, radius: 18, x: 0, y: 8)
-        .padding(.horizontal, 20)
-        .padding(.bottom, 4)
+        .padding(.horizontal, 6)
+        .background(AppColor.surface)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(AppColor.outline.opacity(0.65))
+                .frame(height: 0.5)
+        }
     }
 
     private var taskBadge: Bool {
@@ -341,7 +347,14 @@ struct MainTabView: View {
             tab = 1
         case "schedule", "leave":
             tab = isAdmin ? 1 : 2
-        case "expiry", "expiryScan", "foodSafety":
+        case "expiry", "expiryScan":
+            foodSegment = 1
+            tab = 3
+        case "foodSafety":
+            foodSegment = 0
+            tab = 3
+        case "health":
+            foodSegment = 2
             tab = 3
         case "messages":
             overlay = "messages"
@@ -354,10 +367,40 @@ struct MainTabView: View {
         }
     }
 
+    /// 首页宫格与快捷入口路由：角色内页面切换或覆盖层。
+    private func handleFeature(_ route: String) {
+        overlay = nil
+        switch route {
+        case "tasks":
+            tab = 1
+        case "review":
+            tab = 1
+        case "team", "taskTemplates":
+            tab = 2
+        case "foodSafety":
+            foodSegment = 0
+            tab = 3
+        case "expiry":
+            foodSegment = 1
+            tab = 3
+        case "health":
+            foodSegment = 2
+            tab = 3
+        case "attendance", "salary", "score", "reimburse", "contacts", "agenda":
+            overlay = route
+        default:
+            break
+        }
+    }
+
     private func openLink(link: String, refId: String, hint: String) {
         if link.contains("schedule") || link.contains("leave") {
             tab = isAdmin ? 1 : 2
-        } else if link.contains("expiry") || link.contains("food") {
+        } else if link.contains("expiry") {
+            foodSegment = 1
+            tab = 3
+        } else if link.contains("food") {
+            foodSegment = 0
             tab = 3
         } else if link.contains("profile") {
             tab = 4

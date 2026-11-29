@@ -289,19 +289,23 @@ struct ReviewCenterView: View {
         model.reimburse.filter { $0.status == "pending" }
     }
 
+    private var badgeCounts: [Int] {
+        [model.tasks.count, model.shifts.count, model.leaves.count, isSuper ? pendingReimburseList.count : 0]
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("审核中心")
-                            .font(.ssHeadline)
-                            .foregroundColor(AppColor.text)
-                        Text("仅管理员与超管可见")
-                            .font(.ssSmall)
-                            .foregroundColor(AppColor.textSecondary)
-                    }
-                    Spacer()
+            RedPageHeader(
+                title: "审核中心",
+                subtitle: "任务、排班、排休与报销审批"
+            ) {
+                HStack(spacing: 6) {
+                    Text(isSuper ? "超级管理员" : "管理员")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundColor(.white.opacity(0.92))
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(Color.white.opacity(0.20), in: Capsule())
                     Button {
                         Task {
                             await model.load(force: true)
@@ -309,33 +313,37 @@ struct ReviewCenterView: View {
                         }
                     } label: {
                         Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 15, weight: .medium))
-                            .foregroundColor(AppColor.text)
-                            .frame(width: 38, height: 38)
-                            .background(.ultraThinMaterial, in: Circle())
-                            .background(AppColor.surface.opacity(0.5), in: Circle())
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Color.white.opacity(0.18), in: Circle())
                     }
                     .buttonStyle(PressScaleButtonStyle())
                 }
-                segmentBar
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 8)
 
-            ScrollView {
-                VStack(spacing: 10) {
-                    if model.loading {
-                        ProgressView().padding(.top, 60)
-                    } else if let error = model.error {
-                        ErrorStateView(message: error) { Task { await model.load(force: true) } }
-                    } else {
-                        content
+            WhitePanel {
+                VStack(spacing: 0) {
+                    PillSegmentedControl(options: segments, selection: $segment, counts: badgeCounts)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 14)
+
+                    ScrollView {
+                        VStack(spacing: 10) {
+                            if model.loading {
+                                ProgressView().padding(.top, 60)
+                            } else if let error = model.error {
+                                ErrorStateView(message: error) { Task { await model.load(force: true) } }
+                            } else {
+                                content
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 10)
+                        .padding(.bottom, 110)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 10)
-                .padding(.bottom, 110)
+                .frame(maxHeight: .infinity)
             }
         }
         .screenBackground()
@@ -627,48 +635,50 @@ struct TeamView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("团队管理")
-                            .font(.ssHeadline)
-                            .foregroundColor(AppColor.text)
-                        Text("员工名册与管理入口")
-                            .font(.ssSmall)
-                            .foregroundColor(AppColor.textSecondary)
-                    }
-                    Spacer()
-                    Text("\(model.staff.count) 人")
-                        .font(.ssSmall)
-                        .foregroundColor(AppColor.textSecondary)
-                }
-                searchBar
-                HStack(spacing: 10) {
-                    quickEntry("任务模板", icon: "doc.text") { showTemplates = true }
-                    if isSuper {
-                        quickEntry("健康证核验", icon: "checkmark.seal") { showHealth = true }
-                    }
-                }
+            RedPageHeader(
+                title: "团队管理",
+                subtitle: "员工名册与管理入口"
+            ) {
+                Text("\(model.staff.count) 人")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundColor(.white.opacity(0.92))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(Color.white.opacity(0.20), in: Capsule())
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 8)
 
-            ScrollView {
-                VStack(spacing: 8) {
-                    if model.loading {
-                        ProgressView().padding(.top, 40)
-                    } else if let error = model.error {
-                        ErrorStateView(message: error) { Task { await model.load(force: true) } }
-                    } else {
-                        ForEach(model.filtered) { member in
-                            memberRow(member)
+            WhitePanel {
+                VStack(spacing: 0) {
+                    searchBar
+                        .padding(.horizontal, 16)
+                        .padding(.top, 14)
+                    HStack(spacing: 10) {
+                        quickEntry("任务模板", icon: "doc.text") { showTemplates = true }
+                        if isSuper {
+                            quickEntry("健康证核验", icon: "checkmark.seal") { showHealth = true }
                         }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
+
+                    ScrollView {
+                        VStack(spacing: 8) {
+                            if model.loading {
+                                ProgressView().padding(.top, 40)
+                            } else if let error = model.error {
+                                ErrorStateView(message: error) { Task { await model.load(force: true) } }
+                            } else {
+                                ForEach(model.filtered) { member in
+                                    memberRow(member)
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 10)
+                        .padding(.bottom, 110)
+                    }
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 110)
+                .frame(maxHeight: .infinity)
             }
         }
         .screenBackground()

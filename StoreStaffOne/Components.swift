@@ -1,5 +1,132 @@
 import SwiftUI
 
+// MARK: - 设计稿组件（v1.0）
+
+/// 首页宫格入口：渐变圆角方块 + 白色线性图标。
+struct ModuleTile: View {
+    let title: String
+    let systemImage: String
+    let gradient: LinearGradient
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 7) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
+                        .fill(gradient)
+                        .frame(width: 46, height: 46)
+                        .shadow(color: Color.black.opacity(0.10), radius: 6, x: 0, y: 3)
+                    Image(systemName: systemImage)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundColor(.white)
+                }
+                Text(title)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundColor(AppColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PressScaleButtonStyle())
+    }
+}
+
+/// 红色品牌页头：标题 + 副标题 + 右侧角色/操作。
+struct RedPageHeader<Trailing: View>: View {
+    let title: String
+    let subtitle: String
+    let trailing: Trailing
+
+    init(title: String, subtitle: String, @ViewBuilder trailing: () -> Trailing) {
+        self.title = title
+        self.subtitle = subtitle
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.ssHeadline)
+                    .foregroundColor(.white)
+                if !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.system(size: 11))
+                        .foregroundColor(.white.opacity(0.78))
+                }
+            }
+            Spacer(minLength: 0)
+            trailing
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 36)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColor.heroGradient.ignoresSafeArea(edges: .top))
+    }
+}
+
+/// 白色浮层容器：顶部 28 圆角，向上叠加 22pt。
+struct WhitePanel<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .top)
+            .background(AppColor.surface)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous))
+            .padding(.top, -22)
+    }
+}
+
+/// 分段胶囊：红色选中态，可带数量角标。
+struct PillSegmentedControl: View {
+    let options: [String]
+    @Binding var selection: Int
+    var counts: [Int] = []
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(options.indices, id: \.self) { index in
+                Button {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                        selection = index
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(options[index])
+                            .font(.system(size: 12, weight: selection == index ? .semibold : .regular))
+                        if index < counts.count && counts[index] > 0 {
+                            Text("\(counts[index])")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundColor(selection == index ? .white.opacity(0.85) : AppColor.textSecondary)
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .background(Color.white.opacity(selection == index ? 0.22 : 0.55), in: Capsule())
+                        }
+                    }
+                    .foregroundColor(selection == index ? .white : AppColor.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule(style: .continuous)
+                            .fill(selection == index ? AnyShapeStyle(AppColor.brandGradient) : AnyShapeStyle(Color.clear))
+                    )
+                }
+                .buttonStyle(PressScaleButtonStyle())
+            }
+        }
+        .padding(4)
+        .background(Color(light: 0xF1EFEB, dark: 0x232322), in: Capsule(style: .continuous))
+    }
+}
+
 // MARK: - 轻提示
 
 struct Flash: Equatable {

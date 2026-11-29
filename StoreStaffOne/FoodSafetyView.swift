@@ -229,7 +229,7 @@ struct FoodSafetyView: View {
 
     @StateObject private var model = FoodSafetyViewModel()
     @StateObject private var expiry = ExpiryViewModel()
-    @State private var segment = 0
+    @Binding var segment: Int
     @State private var showAdd = false
     @State private var deleting: FoodSafetyRecord?
     @State private var verifyTarget: FoodSafetyHealthItem?
@@ -238,30 +238,42 @@ struct FoodSafetyView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                header
-                segmentBar
+            RedPageHeader(title: "食安中心", subtitle: "档案 · 效期 · 健康证") {
+                Text(isSuper ? "超级管理员" : (isAdmin ? "管理员" : "员工"))
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundColor(.white.opacity(0.92))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(Color.white.opacity(0.20), in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.28), lineWidth: 0.8))
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 8)
 
-            if segment == 0 {
-                ScrollView {
-                    archiveSection
+            WhitePanel {
+                VStack(spacing: 0) {
+                    PillSegmentedControl(options: segments, selection: $segment)
                         .padding(.horizontal, 16)
-                        .padding(.top, 10)
-                        .padding(.bottom, 110)
+                        .padding(.top, 14)
+                        .padding(.bottom, 4)
+
+                    if segment == 0 {
+                        ScrollView {
+                            archiveSection
+                                .padding(.horizontal, 16)
+                                .padding(.top, 10)
+                                .padding(.bottom, 110)
+                        }
+                    } else if segment == 1 {
+                        ExpiryView(model: expiry, autoOpenScanner: false, onAutoOpenConsumed: {})
+                    } else {
+                        ScrollView {
+                            healthSection
+                                .padding(.horizontal, 16)
+                                .padding(.top, 10)
+                                .padding(.bottom, 110)
+                        }
+                    }
                 }
-            } else if segment == 1 {
-                ExpiryView(model: expiry, autoOpenScanner: false, onAutoOpenConsumed: {})
-            } else {
-                ScrollView {
-                    healthSection
-                        .padding(.horizontal, 16)
-                        .padding(.top, 10)
-                        .padding(.bottom, 110)
-                }
+                .frame(maxHeight: .infinity)
             }
         }
         .screenBackground()

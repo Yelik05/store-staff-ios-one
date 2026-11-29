@@ -14,37 +14,40 @@ struct LoginView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 12) {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(AppColor.brandGradient)
-                        .frame(width: 58, height: 58)
+        ZStack {
+            AppColor.heroGradient.ignoresSafeArea()
+            Circle()
+                .fill(Color.white.opacity(0.12))
+                .frame(width: 320, height: 320)
+                .blur(radius: 8)
+                .offset(x: 150, y: -300)
+            Circle()
+                .fill(AppColor.brandGold.opacity(0.18))
+                .frame(width: 280, height: 280)
+                .blur(radius: 14)
+                .offset(x: -160, y: 340)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(Color.white.opacity(0.96))
+                        .frame(width: 70, height: 70)
                         .overlay(
                             Text("塔")
-                                .font(.system(size: 27, weight: .bold))
-                                .foregroundColor(.white)
+                                .font(.system(size: 32, weight: .black))
+                                .foregroundColor(AppColor.primary)
                         )
-                        .shadow(color: AppColor.primary.opacity(0.3), radius: 16, x: 0, y: 8)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(AppConfig.appName)
-                            .font(.ssTitle3)
-                            .foregroundColor(AppColor.text)
-                        Text("员工端 · 原生版")
-                            .font(.ssSmall)
-                            .foregroundColor(AppColor.textSecondary)
-                    }
-                }
-                .padding(.top, 64)
+                        .shadow(color: Color.black.opacity(0.16), radius: 18, x: 0, y: 10)
+                        .padding(.top, 68)
 
-                Text("欢迎回来")
-                    .font(.ssDisplay)
-                    .foregroundColor(AppColor.text)
-                    .padding(.top, 38)
-                Text("使用门店账号登录，查看任务、排班与消息。")
-                    .font(.ssBody14)
-                    .foregroundColor(AppColor.textSecondary)
-                    .padding(.top, 6)
+                    Text(AppConfig.appName)
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundColor(.white)
+                        .padding(.top, 18)
+                    Text("员工与管理者的门店工作台")
+                        .font(.system(size: 12.5))
+                        .foregroundColor(.white.opacity(0.78))
+                        .padding(.top, 7)
 
                 VStack(alignment: .leading, spacing: 14) {
                     inputBlock(title: "手机号") {
@@ -102,19 +105,22 @@ struct LoginView: View {
                     .padding(.top, 4)
                 }
                 .padding(18)
-                .glassSurface()
+                .background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .shadow(color: Color.black.opacity(0.18), radius: 26, x: 0, y: 14)
                 .padding(.top, 30)
 
                 Text("登录状态由服务器 Token 维持，有效期 30 天")
                     .font(.ssCaption)
-                    .foregroundColor(AppColor.textSecondary)
-                    .padding(.top, 18)
+                    .foregroundColor(.white.opacity(0.62))
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, 20)
 
                 Spacer().frame(height: 48)
+                }
+                .padding(.horizontal, 22)
             }
-            .padding(.horizontal, 22)
         }
-        .background(AppBackdrop())
         .onTapGesture { focusedField = nil }
     }
 

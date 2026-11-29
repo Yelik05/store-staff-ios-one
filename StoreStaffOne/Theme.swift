@@ -57,6 +57,20 @@ enum AppColor {
         endPoint: .bottomTrailing
     )
 
+    /// 顶部品牌头渐变：深红 → 塔斯汀红 → 亮红。
+    static let heroGradient = LinearGradient(
+        colors: [Color(light: 0xB90500, dark: 0x8F0400), Color(light: 0xE10600, dark: 0xE10600), Color(light: 0xFF5A2B, dark: 0xFF6B4A)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+
+    /// 首页宫格渐变：红 / 金 / 橙 / 青 / 蓝。
+    static let moduleRed = LinearGradient(colors: [Color(rgb: 0xFF6B4A), Color(rgb: 0xE10600)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let moduleGold = LinearGradient(colors: [Color(rgb: 0xFFD46E), Color(rgb: 0xF2B705)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let moduleOrange = LinearGradient(colors: [Color(rgb: 0xFFB067), Color(rgb: 0xFF7A45)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let moduleTeal = LinearGradient(colors: [Color(rgb: 0x4FE0CD), Color(rgb: 0x12B8A6)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let moduleBlue = LinearGradient(colors: [Color(rgb: 0x7AB8FF), Color(rgb: 0x3B82F6)], startPoint: .topLeading, endPoint: .bottomTrailing)
+
     /// 玻璃边缘高光：顶部偏白、底部回落到底色描边。
     static let glassEdge = LinearGradient(
         colors: [Color.white.opacity(0.55), Color.white.opacity(0.08), AppColor.outline.opacity(0.55)],
@@ -83,6 +97,7 @@ enum Sem {
 
 enum Radius {
     static let badge: CGFloat = 8
+    static let tile: CGFloat = 15
     static let field: CGFloat = 14
     static let card: CGFloat = 22
     static let sheet: CGFloat = 28
@@ -163,6 +178,7 @@ struct PressScaleButtonStyle: ButtonStyle {
 // MARK: - 文本样式
 
 extension Font {
+    static let ssHero = Font.system(size: 40, weight: .heavy)
     static let ssDisplay = Font.system(size: 30, weight: .bold)
     static let ssHeadline = Font.system(size: 28, weight: .bold)
     static let ssTitle = Font.system(size: 24, weight: .bold)

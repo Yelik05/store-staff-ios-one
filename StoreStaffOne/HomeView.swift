@@ -38,7 +38,7 @@ final class HomeViewModel: ObservableObject {
     }
 }
 
-struct HomeView: View {
+struct HomeViewLegacy: View {
     @ObservedObject var model: HomeViewModel
     let unreadCount: Int
     let onOpenSchedule: () -> Void
